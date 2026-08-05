@@ -32,7 +32,7 @@ public class CreditRequestService {
         cr.setRequestAmount(dto.getRequestAmount());
         cr.setTenureMonths(dto.getTenureMonths());
         cr.setPurpose(dto.getPurpose());
-        cr.setStatus("Pending");
+        cr.setStatus("PENDING");
         cr.setRemarks("");
         cr.setCreatedAt(Date.from(Instant.now()));
 
@@ -69,8 +69,16 @@ public class CreditRequestService {
     public CreditResponseRequest update(String id, CreditUpdateRequest dto) {
 
         CreditRequest cr = repo.findById(id).orElseThrow();
-
-        cr.setStatus(dto.getStatus());
+        
+        // Validate and normalize status
+        String normalizedStatus = dto.getStatus().toUpperCase();
+        if (!normalizedStatus.equals("APPROVED") && 
+            !normalizedStatus.equals("REJECTED") && 
+            !normalizedStatus.equals("PENDING")) {
+            throw new IllegalArgumentException("Invalid status. Must be APPROVED, REJECTED, or PENDING");
+        }
+        
+        cr.setStatus(normalizedStatus);
         cr.setRemarks(dto.getRemarks());
 
         repo.save(cr);

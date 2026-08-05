@@ -28,29 +28,41 @@ public class AuthController {
 
     @PostMapping("/login")
     public LoginResponse login(@RequestBody LoginRequest request) {
+        
+        try {
+            // Debug: Check if user exists first
+            User user = userRepository.findByUsername(request.getUsername())
+                    .orElseThrow(() -> new RuntimeException("User not found: " + request.getUsername()));
+            
+            // Debug: Check if user is active
+            if (!user.isActive()) {
+                throw new RuntimeException("User is not active: " + request.getUsername());
+            }
+            
+            // Debug: Log authentication attempt
+            System.out.println("Attempting login for user: " + request.getUsername());
+            
+            authenticationManager.authenticate(
+                    new UsernamePasswordAuthenticationToken(
+                            request.getUsername(),
+                            request.getPassword()
+                    )
+            );
 
-        authenticationManager.authenticate(
-                new UsernamePasswordAuthenticationToken(
-                        request.getUsername(),
-                        request.getPassword()
-                )
-        );
+            String token = jwtUtil.generateToken(user.getUsername(), user.getRole());
 
-        User user = userRepository
-                .findByUsername(request.getUsername())
-                .orElseThrow();
+            UserDto userDto = new UserDto(
+                    user.getId(),
+                    user.getUsername(),
+                    user.getRole()
+            );
 
-        String token = jwtUtil.generateToken(user.getUsername(),user.getRole());
-
-
-        UserDto userDto = new UserDto(
-                user.getId(),
-                user.getUsername(),
-                user.getRole()
-        );
-
-        return new LoginResponse(token, userDto);
+            return new LoginResponse(token, userDto);
+            
+        } catch (Exception e) {
+            System.err.println("Login failed for user " + request.getUsername() + ": " + e.getMessage());
+            throw e; // Re-throw to maintain the same error behavior
+        }
     }
 
 }
-

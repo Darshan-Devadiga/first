@@ -13,10 +13,7 @@ COPY src/ ./src/
 COPY public/ ./public/
 COPY index.html ./
 COPY package*.json ./
-COPY vite.config.ts ./
-COPY tsconfig.json ./
-COPY tsconfig.app.json ./
-COPY tsconfig.node.json ./
+COPY vite.config.js ./
 
 # Fix Rollup issue by clearing cache and reinstalling
 RUN rm -rf node_modules package-lock.json && npm install --legacy-peer-deps

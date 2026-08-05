@@ -11,13 +11,6 @@ import org.springframework.context.annotation.Configuration;
 import org.springframework.core.env.Environment;
 import org.springframework.security.crypto.password.PasswordEncoder;
 
-/**
- * Initializes default users in the system for development and testing purposes.
- * This configuration creates default admin, RM, and analyst users when the database is empty.
- * 
- * @author Corporate Banking Team
- * @version 1.0
- */
 @Configuration
 public class DataInitializer {
 

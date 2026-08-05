@@ -33,8 +33,8 @@ public class JwtAuthFilter extends OncePerRequestFilter {
 
         String path = request.getServletPath();
 
-        // ✅ Only login is public
-        if (path.equals("/api/auth/login")) {
+        // ✅ Public endpoints
+        if (path.equals("/api/auth/login") || path.startsWith("/api/public/")) {
             filterChain.doFilter(request, response);
             return;
         }

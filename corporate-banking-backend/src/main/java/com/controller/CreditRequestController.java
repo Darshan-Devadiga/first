@@ -37,6 +37,7 @@ public class CreditRequestController {
         return service.getAll();
     }
 
+    @PreAuthorize("hasAnyRole('RM', 'ANALYST')")
     @GetMapping("/{id}")
     public CreditResponseRequest get(@PathVariable String id) {
         return service.getById(id);
